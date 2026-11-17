@@ -1,5 +1,5 @@
 ---
-title: Rust中的async时间漂移
+title: Rust 中的 async 时间漂移
 published: 2026-09-25
 ---
 

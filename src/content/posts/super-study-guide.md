@@ -1,5 +1,5 @@
 ---
-title: "[Note] Super Study Guide: Transformers and Large Language Models"
+title: Super Study Guide - Transformers and Large Language Models
 published: 2026-05-21
 ---
 

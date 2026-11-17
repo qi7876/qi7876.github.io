@@ -1,5 +1,5 @@
 ---
-title: Linux下的深度学习开发环境
+title: Linux 下的深度学习开发环境
 published: 2025-09-20
 ---
 

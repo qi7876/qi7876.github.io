@@ -1,7 +1,7 @@
 ---
 title: My Undergraduate Journey
 published: 2027-05-01
-updated: 2026-11-09
+updated: 2026-11-17
 ---
 
 经过两三年的探索，大概知道了自己的方向：Multimodal LLMs, Agentic AI, and ML Systems
@@ -161,6 +161,8 @@ X 上看到的。上午上软工课，很多同学到大四了甚至都没怎么
 10 号，cs61b 清完了，还剩 4 周就彻底结束了，后面就先把 CS61C 清掉，然后看 CSAPP 补充一下，把 Lab 做了。然后又摸索了 AIGC
 
 11 号，推进科研，整理了一下此前发布的博客文章
+
+12 - 16 号，推进科研，CVPR 投稿搞定了，CS61B 清完了，后面压力小了一些，准备开 CS61C
 
 ## Plan
 

@@ -1,5 +1,5 @@
 ---
-title: Mac使用iPhone USB以太网时配置代理
+title: Mac 使用 iPhone USB 以太网时配置代理
 published: 2026-06-29
 ---
 
