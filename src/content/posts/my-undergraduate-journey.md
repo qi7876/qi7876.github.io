@@ -164,10 +164,12 @@ X 上看到的。上午上软工课，很多同学到大四了甚至都没怎么
 
 12 - 16 号，推进科研，CVPR 投稿搞定了，CS61B 清完了，后面压力小了一些，准备开 CS61C
 
+17 - 24 号，最近非常忙。CS61B 即将结束，CS61C 正在推进。学校里的课程基本都结束了，还剩两个期末考试。科研方向转向 infra，然后 AIGC 的工作也在稳步前进，加油加油
+
 ## Plan
 
 - 大四上
-  - [ ] !!! CS61B
+  - [x] !!! CS61B
   - [ ] !!! CS61C
   - [ ] !!! CSAPP Part 1 + 2 w/o Chapter 4 Processor Architecture
   - [x] ! The rust programming language
