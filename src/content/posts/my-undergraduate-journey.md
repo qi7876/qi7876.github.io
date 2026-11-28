@@ -160,22 +160,27 @@ btw，上周的 CS61B 还没做，先放一下和这周的一块清掉吧
 
 27 号，软件工程实验课正式结课！还剩 2 个期末考试就彻底结束这个学期了！
 
+28 号，调整了一下课程清单，杀杀杀
+
 ## Plan
 
-- 大四上
-  - [x] !!! CS61B
-  - [ ] !!! CS61C
-  - [ ] !!! CSAPP Part 1 + 2 w/o Chapter 4 Processor Architecture
-  - [x] ! The rust programming language
-  - [x] !! 软件工程实验课
-- 寒假
-  - [ ] !!! CSAPP Part 3
-  - [ ] !!! CS336
-  - [ ] !! OSTEP/xv6
-- 大四下 + Gap Summer
-  - [ ] !!! CS149
-  - [ ] !!! MIT 6.5840
-  - [ ] !!! MIT 6.5940
-  - [ ] !! PMPP
-  - [ ] !! Modern GPU Programming For MLSys
-  - [ ] ! GPU Mode
+To Do:
+
+- [ ] !!! CS336
+- [ ] !! OSTEP/xv6
+- [ ] !!! CS149
+- [ ] !! PMPP
+- [ ] ! GPU Mode
+- [ ] !!! MIT 6.5840
+
+Doing:
+
+- [ ] !!! MIT 6.5940
+- [ ] !!! CS61C
+- [ ] !!! CSAPP
+
+Done:
+
+- [x] ! The rust programming language
+- [x] !! 软件工程实验课
+- [x] !!! CS61B
