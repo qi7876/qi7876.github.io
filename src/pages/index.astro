@@ -1,5 +1,4 @@
 ---
-import PostList from "@/components/PostList.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getPosts } from "@/utils/content";
 
@@ -8,5 +7,18 @@ const posts = await getPosts();
 
 <Layout>
   <h1 class="page-title">Posts</h1>
-  <PostList posts={posts} />
+  <ul class="post-list">
+    {posts.map((post) => {
+      const published = post.data.published.toISOString().split("T")[0];
+
+      return (
+        <li class="post-list-item">
+          <time datetime={published}>{published}</time>
+          <h2>
+            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </h2>
+        </li>
+      );
+    })}
+  </ul>
 </Layout>

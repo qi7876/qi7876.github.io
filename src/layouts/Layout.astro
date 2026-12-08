@@ -1,7 +1,6 @@
 ---
-import Footer from "@/components/Footer.astro";
-import Header from "@/components/Header.astro";
-import Head from "@/layouts/Head.astro";
+import katexCSS from "katex/dist/katex.min.css?url";
+import { siteConfig } from "@/config";
 import "@/styles/global.css";
 
 interface Props {
@@ -9,17 +8,63 @@ interface Props {
 }
 
 const { postTitle } = Astro.props;
+const { title, description, author, startYear, googleSiteVerification } = siteConfig;
+
+const pageTitle = postTitle ? `${postTitle} | ${title}` : title;
+const path = Astro.url.pathname.replace(/\/$/, "");
+const isPostActive = path === "" || path.startsWith("/posts/");
+const isAboutActive = path === "/about";
+
+const currentYear = new Date().getFullYear();
+const year = startYear === currentYear ? startYear : `${startYear}-${currentYear}`;
 ---
 
 <html lang="en">
-  <Head {postTitle} />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any" />
+    <title>{pageTitle}</title>
+    {!postTitle && <meta name="description" content={description} />}
+    <meta name="author" content={author} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light" />
+    <link rel="stylesheet" href={katexCSS} />
+    <link rel="canonical" href={Astro.url} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={postTitle ? "article" : "website"} />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:title" content={pageTitle} />
+    {!postTitle && <meta property="og:description" content={description} />}
+    <meta name="google-site-verification" content={googleSiteVerification} />
+  </head>
   <body>
     <div class="site-layout">
-      <Header />
+      <header class="site-header">
+        <span class="site-title">{title}</span>
+        <nav aria-label="Site Navigation" class="site-nav">
+          <ul>
+            <li>
+              <a href="/" aria-current={isPostActive ? "page" : undefined}>
+                Posts
+              </a>
+            </li>
+            <li>
+              <a href="/about/" aria-current={isAboutActive ? "page" : undefined}>
+                About
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </header>
       <main>
         <slot />
       </main>
-      <Footer />
+      <footer class="site-footer">
+        <p>
+          © {year} {author}
+        </p>
+      </footer>
     </div>
   </body>
 </html>
