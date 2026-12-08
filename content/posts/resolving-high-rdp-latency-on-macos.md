@@ -3,9 +3,7 @@ title: 解决 macOS 上 RDP 高延迟问题
 published: 2025-09-09
 ---
 
-## 最新编辑
-
-微软似乎已经为 macOS 上的 Windows App 带来了 UDP 功能，可以在设置中看到。
+update: 微软似乎已经为 macOS 上的 Windows App 带来了 UDP 功能，可以在设置中看到。
 
 ## 高延迟背后的两个问题
 

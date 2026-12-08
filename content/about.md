@@ -1,19 +1,9 @@
-Hello, I'm Qi Wang!
-I am a fourth-year undergraduate student majoring in Computer Science at [Yingcai Honors College](https://www.yingcai.uestc.edu.cn/),
-[University of Electronic Science and Technology of China (UESTC)](https://www.uestc.edu.cn/).
-I am an incoming Ph.D. student at [Intelligent Software Research Center](https://isrc.iscas.ac.cn/),
-[Institute of Software, Chinese Academy of Sciences](https://is.cas.cn/).
+你好，我是 Qi！我目前是[电子科技大学](https://www.uestc.edu.cn/)[英才实验学院](https://www.yingcai.uestc.edu.cn/)的大四本科生，即将前往[中国科学院软件研究所](https://is.cas.cn/)[智能软件研究中心](https://isrc.iscas.ac.cn/)攻读博士学位。
 
-My research interests lie in **Multimodal LLMs, Agentic AI, and ML Systems**.
-I am particularly interested in building AI systems that can continuously perceive, reason, and act,
-as well as making them more efficient, reliable, and useful in real-world applications.
+我的研究兴趣集中在 Multi-Modal Language Models、Agentic AI 和 Machine Learning Systems。我正努力构建能够持续进行感知、推理和行动的 AI 系统，并致力于让它们在实际应用中更加高效、可靠和实用。我也喜欢探索计算机系统，比如编程语言、工具链、操作系统、性能优化、硬件等等。此外，我正在关注 UI/UX 设计。总之，我喜欢理解事物的底层原理，并让它们更简洁、更快速、工程质量更高。
 
-Beyond AI, I enjoy exploring computer systems end to end,
-from programming languages and developer tooling to operating systems, performance, and hardware.
-In general, I like understanding how things work and making them simpler, faster, and better engineered.
+我的技术栈：C++、CUDA、Golang、Python、PyTorch、Rust、TileLang、Triton
 
-My tech stack: C++, CUDA, Golang, Python, Pytorch, Rust, Tilelang, Triton
+在生活中，我注重健康的生活方式，也喜欢听音乐，最近喜欢的风格是 City Pop、R&B 和 Lofi Jazz。
 
-Outside of computers, I care about living a healthy life and enjoy listening to music, especially **City Pop and R&B**.
-
-Feel free to reach out to me via [email](mailto:qi7876@gmail.com).
+如果你想和我聊些什么，欢迎通过[邮件](mailto:qi7876@gmail.com)与我联系～
