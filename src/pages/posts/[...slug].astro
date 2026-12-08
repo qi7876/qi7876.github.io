@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import { getPosts, type Post } from "@/utils/content";
+import Layout from "@/Layout.astro";
+import { getPosts, type Post } from "@/posts";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
