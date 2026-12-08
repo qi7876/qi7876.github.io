@@ -8,7 +8,6 @@ const posts = defineCollection({
     title: z.string(),
     published: z.date(),
     updated: z.date().optional(),
-    draft: z.boolean().default(false),
   }),
 });
 
