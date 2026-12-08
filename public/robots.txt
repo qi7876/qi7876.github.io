@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qi7876.github.io/sitemap-index.xml
