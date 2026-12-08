@@ -1,4 +1,4 @@
-/* Base styles replace the former utility-framework reset. */
+/* Base reset */
 *,
 ::before,
 ::after {
@@ -55,17 +55,14 @@ code,
   font-family: ui-monospace, monospace;
 }
 
-img,
-svg {
-  display: block;
-}
-
 img {
+  display: block;
   max-width: 100%;
   height: auto;
   border: 1px solid rgb(0 0 0 / 5%);
 }
 
+/* Layout & pages */
 .site-layout {
   width: min(44rem, calc(100% - 2 * clamp(1rem, 5vw, 3rem)));
   margin: clamp(2rem, 5vw, 4rem) auto;
@@ -124,8 +121,6 @@ img {
 }
 
 .post-list-item h2 {
-  font-size: inherit;
-  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
@@ -140,239 +135,233 @@ img {
 .heti {
   overflow-wrap: break-word;
   hyphens: auto;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 1.5em 0 1rem;
+    scroll-margin-top: 5rem;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+  h4 {
+    font-size: 1.125rem;
+  }
+  h5 {
+    font-size: 1rem;
+  }
+  h6 {
+    font-weight: 400;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.33;
+    text-wrap: balance;
+  }
+
+  h1 + h2,
+  h2 + h3,
+  h3 + h4,
+  h4 + h5,
+  h5 + h6 {
+    margin-top: 1rem;
+  }
+
+  p {
+    margin-bottom: 1rem;
+    text-wrap: pretty;
+  }
+
+  a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 0.075em;
+    text-decoration-color: rgb(0 0 0 / 80%);
+    text-underline-offset: 0.1em;
+  }
+
+  b,
+  strong {
+    font-weight: 600;
+  }
+
+  img {
+    margin-inline: auto;
+    margin-block: 1.5rem;
+  }
+
+  pre {
+    margin-block: 1.5rem;
+    overflow: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(0 0 0 / 5%);
+  }
+
+  code {
+    border: 1px solid rgb(0 0 0 / 5%);
+    background: rgb(0 0 0 / 5%);
+    padding: 0.15em 0.4em;
+    font-size: 0.85em;
+  }
+
+  pre code {
+    border: none;
+    background: transparent;
+    padding: 0;
+    counter-reset: line;
+  }
+
+  code span.line {
+    position: relative;
+    padding-left: 2rem;
+
+    &::before {
+      position: absolute;
+      left: 0;
+      width: 1rem;
+      color: rgb(0 0 0 / 40%);
+      line-height: 1.9em;
+      content: counter(line);
+      counter-increment: line;
+      direction: rtl;
+    }
+  }
+
+  blockquote {
+    margin-block: 1.5rem;
+    border-left: 4px solid rgb(0 0 0 / 25%);
+    padding: 0.125rem 1rem;
+    color: rgb(0 0 0 / 80%);
+
+    blockquote {
+      padding-block: 0;
+    }
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    margin-block: 1.5rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid rgb(0 0 0 / 25%);
+    padding: 0 0.75rem 0.375rem;
+  }
+
+  td {
+    padding-top: 0.375rem;
+  }
+
+  tr :is(th, td):first-child {
+    padding-left: 0;
+  }
+  tr :is(th, td):last-child {
+    padding-right: 0;
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin-block: 1.5rem;
+    padding-left: 2em;
+  }
+
+  :is(ul, ol) :is(ul, ol) {
+    margin-block: 0 0.25em;
+  }
+  ul {
+    list-style-type: disc;
+  }
+  ol {
+    list-style-type: decimal;
+  }
+  :is(ul, ol) ul {
+    list-style-type: circle;
+  }
+  :is(ul, ol) :is(ul, ol) ul {
+    list-style-type: square;
+  }
+  li {
+    margin-top: 0.25em;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) + :is(pre, blockquote, table, ul, ol),
+  pre + pre,
+  blockquote + blockquote,
+  table + table,
+  :is(ul, ol) + :is(ul, ol) {
+    margin-top: 1rem;
+  }
+
+  pre:has(+ pre),
+  blockquote:has(+ blockquote),
+  table:has(+ table),
+  :is(ul, ol):has(+ :is(ul, ol)) {
+    margin-bottom: 1rem;
+  }
+
+  sub,
+  sup {
+    position: relative;
+    margin-inline: 0.1em;
+    vertical-align: baseline;
+    font-size: 0.75em;
+
+    a {
+      text-decoration: none;
+    }
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+
+  hr {
+    margin: 3.625rem 0 2.625rem;
+    height: auto;
+    border: none;
+    text-align: center;
+
+    &::before {
+      font-family: Georgia, serif;
+      white-space: pre;
+      font-size: 1.5rem;
+      color: rgb(0 0 0 / 25%);
+      content: "*   *   *";
+    }
+  }
 }
 
-.heti :where(h1, h2, h3, h4, h5, h6) {
-  margin: 1.5em 0 1rem;
-  scroll-margin-top: 5rem;
-  font-weight: 600;
-}
-
-.heti :where(h1) {
-  font-size: 1.75rem;
-}
-.heti :where(h2) {
-  font-size: 1.5rem;
-}
-.heti :where(h3) {
-  font-size: 1.25rem;
-}
-.heti :where(h4) {
-  font-size: 1.125rem;
-}
-.heti :where(h5) {
-  font-size: 1rem;
-}
-.heti :where(h6) {
-  font-weight: 400;
-}
-
-.heti :where(h1, h2, h3) {
-  line-height: 1.33;
-  text-wrap: balance;
-}
-
-.heti :where(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
-  margin-top: 1rem;
-}
-
-.heti :where(p) {
-  margin-bottom: 1rem;
-  text-wrap: pretty;
-}
-
-.heti :where(a) {
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 0.075em;
-  text-decoration-color: rgb(0 0 0 / 80%);
-  text-underline-offset: 0.1em;
-}
-
-.heti :where(img) {
-  margin-inline: auto;
-  margin-block: 1.5rem;
-}
-
-.heti :where(pre) {
-  margin-block: 1.5rem;
-  overflow: auto;
-  padding: 0.75rem 1rem;
-  border: 1px solid rgb(0 0 0 / 5%);
-}
-
-.heti pre code {
-  border: none;
-  background: transparent;
-  padding: 0;
-}
-
-.heti :is(h1, h2, h3, h4, h5, h6, pre) + pre {
-  margin-top: 1rem;
-}
-
-.heti pre:has(+ pre) {
-  margin-bottom: 1rem;
-}
-
-.heti :where(code) {
-  border: 1px solid rgb(0 0 0 / 5%);
-  background: rgb(0 0 0 / 5%);
-  padding: 0.15em 0.4em;
-  font-size: 0.85em;
-  counter-reset: line;
-}
-
-.heti code span.line {
-  position: relative;
-  padding-left: 2rem;
-}
-
-.heti code span.line::before {
-  position: absolute;
-  left: 0;
-  width: 1rem;
-  color: rgb(0 0 0 / 40%);
-  line-height: 1.9em;
-  content: counter(line);
-  counter-increment: line;
-  direction: rtl;
-}
-
-.heti :where(blockquote) {
-  margin-block: 1.5rem;
-  border-left: 4px solid rgb(0 0 0 / 25%);
-  padding: 0.125rem 1rem;
-  color: rgb(0 0 0 / 80%);
-}
-
-.heti blockquote blockquote {
-  padding-block: 0;
-}
-.heti blockquote > :first-child {
-  margin-top: 0;
-}
-.heti blockquote > :last-child {
-  margin-bottom: 0;
-}
-.heti :is(h1, h2, h3, h4, h5, h6, blockquote) + blockquote {
-  margin-top: 1rem;
-}
-.heti blockquote:has(+ blockquote) {
-  margin-bottom: 1rem;
-}
-
-.heti :where(table) {
-  display: block;
-  max-width: 100%;
-  margin-block: 1.5rem;
-  border-collapse: collapse;
-  table-layout: fixed;
-  overflow-x: auto;
-}
-
-.heti :where(th, td) {
-  border-bottom: 1px solid rgb(0 0 0 / 25%);
-  padding: 0 0.75rem 0.375rem;
-}
-
-.heti tr :where(td:first-child, th:first-child) {
-  padding-left: 0;
-}
-.heti tr :where(td:last-child, th:last-child) {
-  padding-right: 0;
-}
-.heti :where(td) {
-  padding-top: 0.375rem;
-}
-.heti tr:last-child :where(td) {
-  border-bottom: 0;
-}
-.heti :is(h1, h2, h3, h4, h5, h6, table) + table {
-  margin-top: 1rem;
-}
-.heti table:has(+ table) {
-  margin-bottom: 1rem;
-}
-
-.heti :where(ul, ol) {
-  margin-block: 1.5rem;
-  padding-left: 2em;
-}
-
-.heti :where(ul, ol) :where(ul, ol) {
-  margin-block: 0 0.25em;
-}
-.heti :where(ul) {
-  list-style-type: disc;
-}
-.heti :where(ol) {
-  list-style-type: decimal;
-}
-.heti :where(ul, ol) :where(ul) {
-  list-style-type: circle;
-}
-.heti :where(ul, ol) :where(ul, ol) :where(ul) {
-  list-style-type: square;
-}
-.heti :where(li) {
-  margin-top: 0.25em;
-}
-.heti :is(h1, h2, h3, h4, h5, h6, ul, ol) + :is(ul, ol) {
-  margin-top: 1rem;
-}
-.heti :is(ul, ol):has(+ :is(ul, ol)) {
-  margin-bottom: 1rem;
-}
-
-.heti :where(sub, sup) {
-  position: relative;
-  margin-inline: 0.1em;
-  vertical-align: baseline;
-  font-size: 0.75em;
-}
-
-.heti :where(sub) {
-  bottom: -0.25em;
-}
-.heti :where(sup) {
-  top: -0.5em;
-}
-
-.heti :where(abbr[title]) {
-  cursor: help;
-  border-bottom: 1px dotted currentColor;
-  padding-bottom: 0.0625rem;
-  text-decoration: none;
-}
-
-.heti :where(u) {
-  text-decoration: underline wavy currentColor;
-  text-underline-offset: 0.25em;
-}
-
-.heti :where(sub, sup) :where(a) {
-  text-decoration: none;
-}
-
-.heti :where(hr) {
-  margin: 3.625rem 0 2.625rem;
-  height: auto;
-  border: none;
-  text-align: center;
-}
-
-.heti :where(hr)::before {
-  font-family: Georgia, serif;
-  white-space: pre;
-  font-size: 1.5rem;
-  color: rgb(0 0 0 / 25%);
-  content: "*   *   *";
-}
-
-.heti :where(b, strong) {
-  font-weight: 600;
-}
 .katex-display {
   margin-block: 1.5rem;
   overflow-x: auto;
