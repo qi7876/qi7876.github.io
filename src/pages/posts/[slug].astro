@@ -22,7 +22,7 @@ const updated = post.data.updated?.toISOString().split("T")[0];
 ---
 
 <Layout postTitle={post.data.title}>
-  <article class="prose">
+  <article class="markdown">
     <h1 class="page-title">{post.data.title}</h1>
     <div class="post-date">
       <time datetime={published}>{published}</time>
