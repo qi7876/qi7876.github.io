@@ -1,6 +1,7 @@
 ---
 title: MIT 6.5940 Chapter I - Efficient Inference
 published: 2026-12-05
+updated: 2026-12-10
 ---
 
 ## Pruning and Sparsity
@@ -152,9 +153,22 @@ Agent 自己探索，发现 1x1 卷积冗余比较少，3x3 卷积冗余比较�
 
 #### EIE: Efficient Inference Engine
 
-专用的推理芯片
+专用的推理芯片，遵循两个非常简单的规则：
+
+1. 跳过 0 权重：0 x A = 0，即静态权重稀疏
+2. 跳过 0 激活：W x 0 = 0，即动态激活稀疏
+
+此外，还有权重共享压缩，聚类量化将权重压缩为 4-bit（比如 2.09 和 1.92 都压成 2），计算时解码为 16bit 确保精度，这是目前 LLM W4A16 量化方案的起源，压缩后的模型足够小，可以全部放入 SRAM，消除 DRAM 访存开销
 
 ![20261205-041918](./assets/mit65940-chapter-1/20261205-041918.jpg)
+
+主要加速矩阵向量乘，将 W 的每一行交错分配给不同的 PE，增加并行
+
+在物理上，每个 PE 用三个表以列优先的方式来存储，即静态权重稀疏
+
+当 a 中出现 0 时，直接跳过对应的列，即动态激活稀疏。其他情况下，只计算对应列不同 PE 的非零权重乘加就行
+
+最后的结果经过 ReLU 后，又得到了含 0 的输入向量，进行后续的计算
 
 ![20261205-041926](./assets/mit65940-chapter-1/20261205-041926.jpg)
 
@@ -166,14 +180,36 @@ Agent 自己探索，发现 1x1 卷积冗余比较少，3x3 卷积冗余比较�
 
 #### TorchSparse & PointAcc
 
-稀疏卷积
+子流形稀疏卷积
 
 ![20261205-095606](./assets/mit65940-chapter-1/20261205-095606.jpg)
 
-通过分组来把具有相似稀疏度的卷积计算放在一起
+通过分组来把具有相似稀疏度的卷积计算放在一起，获得计算开销和规整性的平衡
 
 ![20261205-095639](./assets/mit65940-chapter-1/20261205-095639.jpg)
 
-稀疏点云
+PointAcc，通过 Merge Sort 来替代原本的 hash，让原本的随机访存变成顺序访存
 
 ![20261205-095813](./assets/mit65940-chapter-1/20261205-095813.jpg)
+
+## Quantization
+
+![20261211-211807](assets/mit65940-chapter-1/20261211-211807.jpg)
+
+Compute is cheap, memory is expensive. 更低的精度在乘加时需要更少的能量，更重要的是，数据搬运的量也会减少
+
+### Numeric Data Types
+
+介绍了一些常见的数值数据类型：
+
+- Int: unsigned int, signed int
+- 16/32-bit Floating-point: IEEE 754, 1-5-10 / 1-8-23
+- Google Brain Float, BF16: 1-8-7，和 FP32 相同的动态范围
+
+![alt text](assets/mit65940-chapter-1/20261212-023133.jpg)
+
+还有更为激进的 FP8，有两种不同的结构，E4M3 精度更高但动态范围更小，常用于推理，E5M2 精度低但动态范围大，常用于训练
+
+![alt text](assets/mit65940-chapter-1/20261212-023341.jpg)
+
+再激进一点，可以只用 4bit 来表示，可以更清晰的看到动态范围和精度之间的取舍
