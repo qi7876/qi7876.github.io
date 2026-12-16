@@ -3,7 +3,7 @@ import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
 const posts = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./content/posts" }),
+  loader: glob({ pattern: "*.md", base: "./posts" }),
   schema: z.object({
     title: z.string(),
     published: z.date(),
