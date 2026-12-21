@@ -72,3 +72,35 @@ $$
 对于 GEMV，可计算出 FLOPs 为 N * N * 2，IO 为(N ** 2 + N * 2) * 32 / 8，故 AI 为$\frac{1}{2 + \frac{4}{N}}$，可以看到，几乎完全是 Memory bound 的
 
 ![](assets/mit65940-labs/gemv-roofline.png)
+
+## Kernel Fusion
+
+[Source](https://horace.io/brrr_intro.html)
+
+可以将计算过程比作仓库和加工厂
+
+![image-20261220180456561](./assets/mit65940-labs/image-20261220180456561.png)
+
+第一种加工方式，如图，每次加工都完整的走完读数据、处理数据、写数据，但可以发现，这很低效，下一轮马上就会用到上一轮写的数据，于是，我们可以读取一次，处理多次，写回一次
+
+![image-20261220180511244](./assets/mit65940-labs/image-20261220180511244.png)
+
+经过优化后，可以节省非常多的通信开销，除此之外，还节省了 kernel launch 的开销
+
+![image-20261220180521977](./assets/mit65940-labs/image-20261220180521977.png)
+
+再了解一下从模型代码到 GPU 硬件的调用链：
+
+1. 模型层（Module / Layer）：`nn.Linear(gate_proj)`，带权重参数，定义模型结构
+2. 算子（Operator / Op）：linear 到 matmul 到 mm，定义数学上要算什么，背后是 PyTorch 的 ATen 库（`aten::linear / aten::mm`）
+3. 后端库 / 编译器：cuBLAS / CUTLASS / Triton，提供或生成高效的底层实现
+4. Kernel （GPU 核函数）：`void cutlass::Kernel2<...>`，定义怎么在硬件上并行计算
+5. 硬件指令 / 计算单元：SASS 指令到 Tensor Core，GPU 实际执行计算
+
+其中，算子和 Kernel 并不是一对一的关系：
+
+- 1 个算子对 0 个 Kernel：比如 `aten::transpose`，只修改了 tensor 的元数据，不需要搬数据和启动 GPU 计算
+- 1 个算子对多个不同 Kernel：同是 `aten::mm`，对于不同形状的矩阵，可能会调度到不同的 kernel
+- 多个算子对 1 个 Kernel：进行 kernel fusion，将多个算子融合成一个 kernel，减少信息搬运开销和 kernel launch 开销
+
+通过 Kernel Fusion，我们可以将大量的算子融合成少数 kernel，但少数 kernel 仍然存在 kernel launch 开销，我们可以继续通过 CUDA Graph 来优化，捕获并保存真实的调用顺序和显存位置后，下一次运行时 CPU 只需要发射一道指令就可以完整运行整个 graph，消除更多的 launch 开销和 GPU 空泡
