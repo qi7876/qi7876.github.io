@@ -7,7 +7,7 @@ import { siteConfig } from "./src/config";
 
 export default defineConfig({
   site: siteConfig.url,
-  trailingSlash: "always", // Not recommended to change
+  trailingSlash: "always",
   compressHTML: true,
   integrations: [sitemap()],
   markdown: {
@@ -16,7 +16,6 @@ export default defineConfig({
       rehypePlugins: [rehypeKatex],
     }),
     shikiConfig: {
-      // Available themes: https://shiki.style/themes
       theme: "github-light",
     },
   },
