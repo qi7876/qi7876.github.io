@@ -1,6 +1,7 @@
 ---
 title: MIT 6.5940 Labs
 published: 2026-12-10
+updated: 2026-12-21
 ---
 
 代码见https://github.com/qi7876/mit-6.5940
@@ -8,6 +9,8 @@ published: 2026-12-10
 ## Lab1
 
 ### Roofline Model
+
+**注意，Part 3.4 的官方代码有些问题，画图时误用了最初获取的 FP32 FLOP/s 数据而非 BP16/FP16 的数据**
 
 当我们在硬件上运行算法时，会受到三个因素的制约：
 
@@ -73,7 +76,7 @@ $$
 
 ![](assets/mit65940-labs/gemv-roofline.png)
 
-## Kernel Fusion
+### Kernel Fusion
 
 [Source](https://horace.io/brrr_intro.html)
 
@@ -104,3 +107,5 @@ $$
 - 多个算子对 1 个 Kernel：进行 kernel fusion，将多个算子融合成一个 kernel，减少信息搬运开销和 kernel launch 开销
 
 通过 Kernel Fusion，我们可以将大量的算子融合成少数 kernel，但少数 kernel 仍然存在 kernel launch 开销，我们可以继续通过 CUDA Graph 来优化，捕获并保存真实的调用顺序和显存位置后，下一次运行时 CPU 只需要发射一道指令就可以完整运行整个 graph，消除更多的 launch 开销和 GPU 空泡
+
+## Lab2

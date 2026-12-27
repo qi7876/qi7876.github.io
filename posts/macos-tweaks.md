@@ -10,3 +10,16 @@ published: 2026-10-21
 ```sh
 defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled -bool false
 ```
+
+设置 Dock 的大小
+
+```sh
+defaults write com.apple.dock "tilesize" -int "36" && killall Dock
+```
+
+在 UI 中锁定/解锁 Dock 大小
+
+```sh
+defaults write com.apple.Dock size-immutable -bool true; killall Dock
+defaults delete com.apple.Dock size-immutable; killall Dock
+```

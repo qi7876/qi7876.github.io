@@ -1,7 +1,7 @@
 ---
 title: MIT 6.5940 Chapter I - Efficient Inference
 published: 2026-12-05
-updated: 2026-12-10
+updated: 2026-12-27
 ---
 
 ## Pruning and Sparsity
@@ -252,8 +252,171 @@ Conv 中需要 4bits 量化来保持精度，FC 中只需要 2bits，因此 FC �
 
 需要注意，我们的压缩只是存储上的压缩，在计算和 memory access 时需要解码回来
 
+而对于现代 LLM，我们几乎不再使用细粒度的剪枝和 huffman encoding，这样做会让权重矩阵不规则，访存的开销很大，并且 LLM 的权重包含了很多知识，并没有那么冗余，使用剪枝远没有使用量化好。我们更倾向将 sparsity 融入模型的架构，使用 moe、sparse attention 等技术
+
+但剪枝并没有完全死掉，粗粒度的剪枝常被用来从大模型中得到小模型，一般会砍掉一些 head 或 transformer layer，然后蒸馏恢复精度
+
 ### Linear Quantization
 
 ![20261220-214738](./assets/mit65940-chapter-1/20261220-214738.jpg)
 
-我们也可以使用一个仿射变换来量化，同样需要先聚类
+我们也可以使用一个仿射变换来量化，这能将矩阵的乘加操作放在整数计算下，S 和 Z 作为参数后面会单独算出他们的数值
+
+![alt text](assets/mit65940-chapter-1/20261222-155649.jpg)
+
+整体的思想是将离散的整数以相同间隔映射到浮点实数上，同时必须保证有一个整数 Z 必须能无误差的映射到浮点实数 0 上，这样 padding、relu 产生的大量 0 不会产生误差
+
+![alt text](assets/mit65940-chapter-1/20261222-160044.jpg)
+
+S 和 Z 的计算也很简单，我们知道浮点实数和整数之间的最大值和最小值是对应的，于是可以得到两个关系式，相减消去 Z 可以算出 S，再反代回一个式子中可得到 Z
+
+当实数的分布比较对称时（比如权重），我们可以直接令 Z=0，这样几乎不损失动态范围，并且可以将映射化简为 $r=S \cdot q$ ，便于计算。此时 S 为 tensor 绝对最大值与正整数上界的比值
+
+然后进行真实的计算，以一个全连接层 $r_y = r_x r_w + r_b$ 为例，输入输入使用 INT8 非对称量化，权重偏置使用 INT8 对称量化，其中偏置强制使用 INT32 对称量化，并令 $S_b = S_x S_w$
+
+带入可得：
+
+$$
+S_y(q_y - Z_y) = S_x(q_x - Z_x) \cdot S_w q_w + S_x S_w q_b
+$$
+
+可以发现，令 $S_b = S_x S_w$ 后右侧两项的步长变得相同了，这样就可以直接合并，整理一下：
+
+$$
+q_y = \frac{S_x S_w}{S_y}(q_x q_w - q_w Z_x + q_b) + Z_y
+$$
+
+此时式中的 $- q_w Z_x + q_b$ 是可以提前计算好的，我们记作 $Q_{bias}$，同样是 INT32。这样，核心的矩阵乘法 $q_x q_w$ 按照 INT8 乘 INT32 累加，随后直接加上 INT32 的偏置
+
+最后还剩 $\frac{S_x S_w}{S_y}$ 涉及到浮点乘法，但可以发现，这三项都可以离线计算，于是整体也可以离线计算出来。Deep Learning 是工程而非科学，实证发现这一整体取值区间通常为 0 到 1，是个小数，那么我们可以用有符号整数+右移位的方式来表示小数，最终精度为 31 位，比 FP32 的 24 位精度更高
+
+![alt text](assets/mit65940-chapter-1/20261222-164621.jpg)
+
+Linear Quantization 也可以作用在 conv 上，整体的计算流程如图
+
+### Post-Training Quantization
+
+### Quantization Granularity
+
+我们可以对所有的 tensor 统一量化，也可以分批对部分 tensor 进行量化，前者更好实现（也更容易在 GPU 上获得真正的并行加速），后者效果更好，这其中包含了 trade-off，类似于 pruning 时的 accuracy vs implementation easiness
+
+![alt text](assets/mit65940-chapter-1/20261224-170323.jpg)
+
+首先是 Per-Tensor Quantization，最简单
+
+![alt text](assets/mit65940-chapter-1/20261224-170646.jpg)
+
+如图，以 CNN 为例，每个 conv kernel 是一个 output channel，那么在量化时直接对所有 channel 进行统一的量化，但是每个 channel 的分布差异实际上是很大的，并且还会出现 outlier，如果统一量化那么误差会很大，解决方法是 Per-Channel Quantization
+
+![alt text](assets/mit65940-chapter-1/20261224-171110.jpg)
+
+针对每个 output channel 进行单独的量化，最终误差要比整体一次性量化小。那么如果我们分的再细一些呢？在每个 output channel 中继续分割，这样就引出了 Group Quantization
+
+![alt text](assets/mit65940-chapter-1/20261224-171603.jpg)
+
+VS-Quant 引入了更细粒度的缩放因子，在 activations 中，对于每个小 vector 有一个缩放因子，同时 per-tensor 还有一个整体的缩放因子，而对于 weight，则进一步细化到 per-channel 有一个缩放因子
+
+![alt text](assets/mit65940-chapter-1/20261224-184837.jpg)
+
+此外，还有 MX 量化，将 channel 切分为 L1 Group，然后再切分为 L0 Group，各自带一个缩放因子
+
+| 格式  | 元素格式                | 块大小 (沿 KKK 维) | Scale 格式                        | 有效位宽 |
+| ----- | ----------------------- | :----------------: | --------------------------------- | :------: |
+| MXFP8 | `E4M3` / `E5M2` (8-bit) |         32         | `UE8M0` (8-bit 纯 2 的幂)         | 8.25 bit |
+| MXFP6 | `E3M2` / `E2M3` (6-bit) |         32         | `UE8M0` (8-bit 纯 2 的幂)         | 6.25 bit |
+| MXFP4 | `E2M1` (4-bit)          |         32         | `UE8M0` (8-bit 纯 2 的幂)         | 4.25 bit |
+| NVFP4 | `E2M1` (4-bit)          |         16         | FP8 (`UE4M3`) + FP32 (per-tensor) | 4.50 bit |
+
+后续在 MX 上制定了 MX v1.0 标准，去掉了 L0 Group，改为让每个元素自带少量指数位，整体更加规整，对应的 data type 为 MXFP4、MXFP6、MXFP8，此外 nv 自己又加了一个 NVFP4，是 blackwell 专属的格式。可以看到，MXFP4 的 scale 是 UE8M0，尺度变化很大，NVFP4 将块大小砍半，scale 换成 FP8，提高了精度，并加上了一个 FP32 作为 per-tensor 的 scale 保证 FP8 不会溢出
+
+### Dynamic Range Clipping
+
+不同于 weight，activations 随不同输入的变化幅度很大，并且同样需要在模型部署前确定。
+
+第一种方法，在训练时用指数移动平均记录范围
+
+![alt text](assets/mit65940-chapter-1/20261224-200129.jpg)
+
+第二种方法，训练完成后用一批校准数据来确定范围
+
+![alt text](assets/mit65940-chapter-1/20261224-200226.jpg)
+
+但有个问题，离群值会把最大/最小值推的很高，从而损失了整体的表征能力，所以我们可以把离群的部分 clipping 掉
+
+![alt text](assets/mit65940-chapter-1/20261224-200640.jpg)
+
+第一种方式是最小化输入和重建的量化输入之间的 MSE，这是一种偏暴力搜索的方法，我们还可以假设输入是 gaussian 或者 laplace 分布，这样就能直接数值求解出最优解
+
+![alt text](assets/mit65940-chapter-1/20261225-120843.jpg)
+
+如果不进行 clipping，极端值会拉大量化后的步长尺度，导致整体的量化误差变得很大，clipping 去掉 outliers 后，可以减少量化误差
+
+![alt text](assets/mit65940-chapter-1/20261224-200645.jpg)
+
+另一方式是最小化量化前后的 KL 散度
+
+![alt text](assets/mit65940-chapter-1/20261225-115759.jpg)
+
+### Rounding
+
+![20261225-123032](./assets/mit65940-chapter-1/20261225-123032.jpg)
+
+四舍五入的取整并不是全局最优的，这只是让单个权重的误差最小了，但是如果多个权重同时往同一个方向取整，误差会累积到 activation 上，相反的，如果我们故意让某个权重反向取整，就可能让误差互相抵消掉
+
+此时我们的优化目标不再是让量化权重最接近原始权重，而是让量化后的 activations 最接近原始 activations
+
+### Quantization-Aware Training
+
+![20261225-122826](./assets/mit65940-chapter-1/20261225-122826.jpg)
+
+对于较大的模型，在量化后仍然可以保持较好的表现，但对于小模型，由于表征能力不足，量化后的表现可能会损失很多，我们可以使用量化感知训练来提高模型表现
+
+![20261225-174205](./assets/mit65940-chapter-1/20261225-174205.jpg)
+
+训练时维护一份全精度的 weights，然后经过一次量化和反量化，让 weights 被 clip 和 round，然后进行计算，因此称为 Fake Quantization，activation 同理
+
+但其中有个问题，反向传播时，量化算子使用的 round 类似于阶梯，导数处处为 0，无法训练，因此使用直通估计器 Straight-Through Estimator，直接将量化算子作为恒等函数，把梯度传递过去
+
+在整体完成训练后，推理时只使用量化后的 weights 和 activations
+
+### Binary/Ternary Quantization
+
+更激进的量化，使用 2 值/3 值量化
+
+![20261227-152442](./assets/mit65940-chapter-1/20261227-152442.jpg)
+
+将 weights 量化为 2 值，可以去除乘法
+
+![20261227-152525](./assets/mit65940-chapter-1/20261227-152525.jpg)
+
+有两种量化方法，第一种是确定性二值化，直接设定阈值判断，第二种是随机二值化，根据全局统计量或者输入数据的值来决定取值的概率，如右边的曲线所示，这样在-1 到 1 之间进行随机抽样的数学期望正好等于原值 r，但随机二值化需要生成随机数，成本更高，实际使用时还是用的确定性二值化
+
+![20261227-152712](./assets/mit65940-chapter-1/20261227-152712.jpg)
+
+Binary Weight Network，在把权重二值化后，还可以加上一个 scale，可以弥补精度损失
+
+![20261227-153714](./assets/mit65940-chapter-1/20261227-153714.jpg)
+
+如果把 weights 和 activations 都二值化，那么计算过程还能继续化简，可以使用 XNOR 来取代乘法，二者存在一个计算关系见右上角
+
+![20261227-154815](./assets/mit65940-chapter-1/20261227-154815.jpg)
+
+其中的求和实际上就是求单项结果中有多少个 1，我们可以使用更高效的 popcount 来取代，乘 2 也就是左移位
+
+![20261227-155233](./assets/mit65940-chapter-1/20261227-155233.jpg)
+
+三值量化和二值量化很相似，也有 scale，不同的是 TTQ 量化后的值 Wn 和 Wp 是可以被训练的，当然 scale 也可以被训练，这样精度更高
+
+### Mixed-Precision Quantization
+
+![20261227-161706](./assets/mit65940-chapter-1/20261227-161706.jpg)
+
+之前在学习 pruning 时，我们说过不同层对于 pruning 的敏感度不同，那么在 quantization 中，不同层的 weights/activations 也对量化有不同的敏感度，类似的，我们也可以使用 RL 来自动搜索，同样也可以以 model size、latency、energy 等为不同目标来搜索
+
+## Neural Architecture Search
+
+## Knowledge Distillation
+
+## MCUNet
+
+## TinyEngine and Parallel Processing

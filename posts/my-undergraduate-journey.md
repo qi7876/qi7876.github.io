@@ -1,7 +1,7 @@
 ---
 title: My Undergraduate Journey
 published: 2027-05-01
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 经过两三年的探索，大概知道了自己的方向：Multimodal LLMs, Agentic AI, and ML Systems
@@ -180,21 +180,25 @@ btw，上周的 CS61B 还没做，先放一下和这周的一块清掉吧
 
 18 号，最后一场考试结束了，休息了一两天，然后调整一下作息
 
+21 号，决定把 CS61C 在计划中延后一下，课程整体内容偏体系结构，大多并不是我想学习的，后续先进攻 CSAPP、MIT 6.5940，然后接着 CS336
+
+27 号，最近没什么事了，继续推进 MIT 6.5940，然后准备一下毕设的初期答辩，CSAPP 的数还放在老家，所以等寒假回去再继续吧
+
 ## Plan
 
 To Do:
 
 - [ ] !!! CS336
-- [ ] !! OSTEP/xv6
 - [ ] !!! CS149
 - [ ] !! PMPP
+- [ ] !! MIT 6.5840
 - [ ] ! GPU Mode
-- [ ] !!! MIT 6.5840
+- [ ] ! OSTEP/xv6
+- [ ] ! CS61C
 
 Doing:
 
 - [ ] !!! MIT 6.5940
-- [ ] !!! CS61C
 - [ ] !!! CSAPP
 
 Done:
