@@ -52,9 +52,7 @@ a {
 }
 
 pre,
-code,
-.post-list-item time,
-.post-date {
+code {
   font-family: ui-monospace, monospace;
 }
 
@@ -120,7 +118,7 @@ img {
 
 .post-list-item time,
 .post-date {
-  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
 }
 
 .post-list-item h2 {
