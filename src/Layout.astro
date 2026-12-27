@@ -4,13 +4,14 @@ import { siteConfig } from "@/config";
 import "@/global.css";
 
 interface Props {
-  postTitle?: string;
+  title?: string;
+  isArticle?: boolean;
 }
 
-const { postTitle } = Astro.props;
-const { title, description, author, startYear, googleSiteVerification } = siteConfig;
+const { title, isArticle = false } = Astro.props;
+const { title: siteTitle, description, author, startYear, googleSiteVerification } = siteConfig;
 
-const pageTitle = postTitle ? `${postTitle} | ${title}` : title;
+const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
 const path = Astro.url.pathname.replace(/\/$/, "");
 const isPostActive = path === "" || path.startsWith("/posts/");
 const isAboutActive = path === "/about";
@@ -19,29 +20,29 @@ const currentYear = new Date().getFullYear();
 const year = startYear === currentYear ? startYear : `${startYear}-${currentYear}`;
 ---
 
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any" />
     <title>{pageTitle}</title>
-    {!postTitle && <meta name="description" content={description} />}
+    {!title && <meta name="description" content={description} />}
     <meta name="author" content={author} />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light" />
     <link rel="stylesheet" href={katexCSS} />
     <link rel="canonical" href={Astro.url} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta property="og:type" content={postTitle ? "article" : "website"} />
+    <meta property="og:type" content={isArticle ? "article" : "website"} />
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={pageTitle} />
-    {!postTitle && <meta property="og:description" content={description} />}
+    {!title && <meta property="og:description" content={description} />}
     <meta name="google-site-verification" content={googleSiteVerification} />
   </head>
   <body>
     <div class="site-layout">
       <header class="site-header">
-        <span class="site-title">{title}</span>
+        <span class="site-title">{siteTitle}</span>
         <nav aria-label="Site Navigation" class="site-nav">
           <ul>
             <li>
