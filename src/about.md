@@ -6,13 +6,4 @@
 
 我的技术栈：C++、CUDA、Golang、Python、PyTorch、Rust、TileLang、Triton
 
-我的爱好：
-
-- 自然均衡的生活方式，日出而作日落而息
-- 吃的健康，喝水睡觉
-- 音乐，最近喜欢的风格是 City Pop、R&B、Lofi
-
-欢迎联系我：
-
-- [Email](mailto:qi7876@gmail.com)
-- [Github](https://github.com/qi7876)
+欢迎联系：[Email](mailto:qi7876@gmail.com), [Github](https://github.com/qi7876)

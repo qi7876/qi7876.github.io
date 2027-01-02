@@ -109,3 +109,5 @@ $$
 通过 Kernel Fusion，我们可以将大量的算子融合成少数 kernel，但少数 kernel 仍然存在 kernel launch 开销，我们可以继续通过 CUDA Graph 来优化，捕获并保存真实的调用顺序和显存位置后，下一次运行时 CPU 只需要发射一道指令就可以完整运行整个 graph，消除更多的 launch 开销和 GPU 空泡
 
 ## Lab2
+
+无，整体比较简单，更多是 pytorch coding 的知识
